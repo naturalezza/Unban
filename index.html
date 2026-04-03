@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unban</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --text: #ffffff;
+            --container: #0a0a0a;
+            --border: #1a1a1a;
+            --input: #111;
+            --btn-main: #ffffff;
+            --btn-text: #000000;
+        }
+
+        [data-theme="light"] {
+            --bg: #f0f0f0;
+            --text: #000000;
+            --container: #ffffff;
+            --border: #dddddd;
+            --input: #f9f9f9;
+            --btn-main: #000000;
+            --btn-text: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transition: 0.2s;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px;
+            cursor: pointer;
+            background: var(--btn-main);
+            color: var(--btn-text);
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .btn-open {
+            background-color: var(--btn-main);
+            color: var(--btn-text);
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal {
+            background: var(--container);
+            width: 90%;
+            max-width: 450px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            background: var(--input);
+            border: 1px solid var(--border);
+            padding: 12px;
+            color: var(--text);
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .staff-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .btn-send {
+            background: #ff0000;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle" onclick="toggleTheme()">DARK/LIGHT</button>
+
+    <button class="btn-open" onclick="toggleModal(true)">RICCHIESTA UNBAN</button>
+
+    <div id="modalOverlay" class="overlay">
+        <div class="modal">
+            <input type="text" id="userTag" placeholder="Tag Discord">
+            <textarea id="reason" rows="3" placeholder="Motivo ban"></textarea>
+            <input type="text" id="details" placeholder="Tempo / Chi ti ha bannato">
+
+            <div class="staff-row">
+                <span>dd4</span>
+                <button class="btn-send" onclick="send('1260026634950414416', 'dd4')">SEND</button>
+            </div>
+            <div class="staff-row">
+                <span>Natura</span>
+                <button class="btn-send" onclick="send('1374850756242571395', 'Natura')">SEND</button>
+            </div>
+            <div class="staff-row">
+                <span>Maledizione</span>
+                <button class="btn-send" onclick="send('1211356488115949701', 'Maledizione')">SEND</button>
+            </div>
+
+            <button style="margin-top:20px; background:none; color:gray; border:none; cursor:pointer;" onclick="toggleModal(false)">CHIUDI</button>
+        </div>
+    </div>
+
+    <script>
+        const WEBHOOK = "https://discord.com/api/webhooks/1489605360699310090/Qi8yYVXcl8xu4tz5jF2hJ-Q2NtW9uusWpCXy9bYpg6Ag9HX6O5QSxUVpaIijkULyEHP-";
+
+        function toggleTheme() {
+            const body = document.body;
+            body.setAttribute('data-theme', body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+        }
+
+        function toggleModal(s) { document.getElementById('modalOverlay').style.display = s ? 'flex' : 'none'; }
+
+        async function send(id, name) {
+            const tag = document.getElementById('userTag').value;
+            const res = document.getElementById('reason').value;
+            const det = document.getElementById('details').value;
+
+            if(!tag || !res) return alert("Compila i campi");
+
+            await fetch(WEBHOOK, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    content: `<@${id}>`,
+                    embeds: [{
+                        title: "UNBAN",
+                        color: 0,
+                        fields: [
+                            { name: "User", value: tag, inline: true },
+                            { name: "Staff", value: name, inline: true },
+                            { name: "Info", value: det },
+                            { name: "Motivo", value: res }
+                        ]
+                    }]
+                })
+            });
+            alert("Inviato");
+            toggleModal(false);
+        }
+    </script>
+</body>
+</html>
